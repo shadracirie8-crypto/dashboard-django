@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon Dashboard Pro</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        canvas {
+            margin: 0 auto;
+            max-width: 100%;
+        }
+        .card {
+            border-radius: 12px;
+        }
+        .stat-card {
+            min-height: 120px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container my-4">
+        <h1 class="text-center mb-4">MON DASHBOARD PRO</h1>
+
+        <!-- ========================== -->
+        <!-- 1️⃣ CARDS STATISTIQUES -->
+        <!-- ========================== -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-4 col-lg-3">
+                <div class="card stat-card shadow-sm text-center p-3">
+                    <h5>Total Ventes</h5>
+                    <h2>{{ total_ventes }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="card stat-card shadow-sm text-center p-3">
+                    <h5>Total Visiteurs</h5>
+                    <h2>{{ total_visiteurs }}</h2>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="card stat-card shadow-sm text-center p-3">
+                    <h5>Moyenne Satisfaction</h5>
+                    <h2>
+                     {{ moyenne_satisfaction }}
+                    </h2>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="card stat-card shadow-sm text-center p-3">
+                    <h5>Nombre de Catégories</h5>
+                    <h2>{{ nombre_categories }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================== -->
+        <!-- 2️⃣ GRAPHIQUES -->
+        <!-- ========================== -->
+        <div class="row g-4">
+            <!-- LINE CHART -->
+            <div class="col-md-6 col-lg-6">
+                <div class="card shadow-sm p-3">
+                    <h5 class="card-title text-center">Visiteurs Mensuels</h5>
+                    <canvas id="lineChart"></canvas>
+                </div>
+            </div>
+
+            <!-- BAR CHART -->
+            <div class="col-md-6 col-lg-6">
+                <div class="card shadow-sm p-3">
+                    <h5 class="card-title text-center">Ventes par Mois</h5>
+                    <canvas id="barchart"></canvas>
+                </div>
+            </div>
+
+            <!-- RADAR CHART -->
+            <div class="col-md-6 col-lg-6">
+                <div class="card shadow-sm p-3">
+                    <h5 class="card-title text-center">Satisfaction par Mois</h5>
+                    <canvas id="radarchart"></canvas>
+                </div>
+            </div>
+
+            <!-- DONUT CHART -->
+            <div class="col-md-6 col-lg-6">
+                <div class="card shadow-sm p-3">
+                    <h5 class="card-title text-center">Statistiques par Catégorie</h5>
+                    <canvas id="donutchart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================== -->
+    <!-- 3️⃣ SCRIPT CHART.JS -->
+    <!-- ========================== -->
+    <script>
+        // LINE CHART
+        const lineChart = new Chart(document.getElementById('lineChart'), {
+            type: 'line',
+            data: {
+                labels: {{ line_labels|safe }},
+                datasets: [{
+                    label: 'Visiteurs',
+                    data: {{ line_data|safe }},
+                    fill: true,
+                    backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    tension: 0.3
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // BAR CHART
+        const barChart = new Chart(document.getElementById('barchart'), {
+            type: 'bar',
+            data: {
+                labels: {{ bar_labels|safe }},
+                datasets: [{
+                    label: 'Ventes',
+                    data: {{ bar_data|safe }},
+                    backgroundColor: 'rgba(255, 99, 132, 0.5)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+
+        // RADAR CHART
+        const radarChart = new Chart(document.getElementById('radarchart'), {
+            type: 'radar',
+            data: {
+                labels: {{ radar_labels|safe }},
+                datasets: [{
+                    label: 'Satisfaction',
+                    data: {{ radar_data|safe }},
+                    fill: true,
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    pointBackgroundColor: 'rgba(75, 192, 192, 1)',
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // DONUT CHART
+        const donutChart = new Chart(document.getElementById('donutchart'), {
+            type: 'doughnut',
+            data: {
+                labels: {{ donut_labels|safe }},
+                datasets: [{
+                    data: {{ donut_data|safe }},
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.5)',
+                        'rgba(54, 162, 235, 0.5)',
+                        'rgba(255, 206, 86, 0.5)',
+                        'rgba(75, 192, 192, 0.5)',
+                        'rgba(153, 102, 255, 0.5)',
+                        'rgba(255, 159, 64, 0.5)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
